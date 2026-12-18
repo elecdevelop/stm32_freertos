@@ -168,7 +168,7 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-    uint32_t last = HAL_GetTick();
+
 
     while (1)
     {
@@ -177,11 +177,7 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
 		  /* USER CODE BEGIN 3 */
-		if (HAL_GetTick() - last >= 200) // this was just for a sanity check (doesn't obviously run when freertos is running)
-		{
-			HAL_GPIO_TogglePin(LD4_GPIO_Port, LD4_Pin);
-			last = HAL_GetTick();
-		}
+
     }
     return 0;
   /* USER CODE END 3 */
@@ -205,6 +201,7 @@ void led_blink2(void *param)
 	{
 		HAL_GPIO_TogglePin(LD6_GPIO_Port, LD6_Pin);
 		vTaskDelay(pdMS_TO_TICKS(300));
+		HAL_Delay(500);
 	}
 }
 
