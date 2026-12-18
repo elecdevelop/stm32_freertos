@@ -150,7 +150,7 @@ int main(void)
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
   xTaskCreate(led_blink1, "LED_BLK1", 32, NULL, 2, NULL);
-  xTaskCreate(led_blink2, "LED_BLK2", 32, NULL, 3, NULL);
+  xTaskCreate(led_blink2, "LED_BLK2", 32, NULL, 2, NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -190,6 +190,7 @@ void led_blink1(void *param)
 	{
 		HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
 		vTaskDelay(pdMS_TO_TICKS(500));
+
 	}
 }
 
