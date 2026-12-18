@@ -80,7 +80,9 @@ void StartDefaultTask(void *argument);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-void led_blink(void *param);
+void led_blink1(void *param);
+void led_blink2(void *param);
+
 
 /* USER CODE END 0 */
 
@@ -147,7 +149,8 @@ int main(void)
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
-  xTaskCreate(led_blink, "LED_BLK", 32, NULL, 2, NULL);
+  xTaskCreate(led_blink1, "LED_BLK1", 32, NULL, 2, NULL);
+  xTaskCreate(led_blink2, "LED_BLK2", 32, NULL, 3, NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -184,16 +187,26 @@ int main(void)
   /* USER CODE END 3 */
 }
 
-void led_blink(void *param)
+void led_blink1(void *param)
 {
-	(void*) param;
+
 	while (1)
 	{
-		HAL_GPIO_TogglePin(LD5_GPIO_Port, LD5_Pin);
-		vTaskDelay(pdMS_TO_TICKS(150));
+		HAL_GPIO_TogglePin(LD3_GPIO_Port, LD3_Pin);
+		vTaskDelay(pdMS_TO_TICKS(500));
 	}
 }
 
+
+void led_blink2(void *param)
+{
+
+	while (1)
+	{
+		HAL_GPIO_TogglePin(LD6_GPIO_Port, LD6_Pin);
+		vTaskDelay(pdMS_TO_TICKS(300));
+	}
+}
 
 /**
   * @brief System Clock Configuration
