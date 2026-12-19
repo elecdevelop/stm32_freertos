@@ -21,7 +21,6 @@
 #include "cmsis_os.h"
 #include "usb_host.h"
 
-
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 
@@ -79,8 +78,20 @@ void StartDefaultTask(void *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+TaskHandle_t led_task_handler = NULL;
 
 void led_blink(void *param);
+
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+ {
+	if (GPIO_Pin == GPIO_PIN_0)
+	{
+		BaseType_t Woken = pdFALSE;
+		vTaskNotifyGiveFromISR(led_task_handler, &Woken);
+		portYIELD_FROM_ISR(Woken);
+	}
+
+ }
 
 /* USER CODE END 0 */
 
@@ -121,7 +132,7 @@ int main(void)
   MX_I2S3_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
-  xTaskCreate(led_blink, "LED_BLK", 32, NULL, 2, NULL);
+  xTaskCreate(led_blink, "LED_BLK", 32, NULL, 2, &led_task_handler);
 
   /* USER CODE END 2 */
 
@@ -148,7 +159,6 @@ int main(void)
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
-
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   /* USER CODE END RTOS_THREADS */
@@ -162,7 +172,6 @@ int main(void)
 
   /* We should never get here as control is now taken by the scheduler */
 
-
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
     uint32_t last = HAL_GetTick();
@@ -170,7 +179,6 @@ int main(void)
     while (1)
     {
     /* USER CODE END WHILE */
-
 
     /* USER CODE BEGIN 3 */
 		  /* USER CODE BEGIN 3 */
@@ -183,8 +191,6 @@ int main(void)
     return 0;
   /* USER CODE END 3 */
 }
-
-
 
 /**
   * @brief System Clock Configuration
@@ -450,7 +456,7 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : PA0 */
   GPIO_InitStruct.Pin = GPIO_PIN_0;
-  GPIO_InitStruct.Mode = GPIO_MODE_EVT_RISING;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
@@ -469,6 +475,10 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(OTG_FS_OverCurrent_GPIO_Port, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI0_IRQn, 5, 0);
+  HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 
   /* USER CODE END MX_GPIO_Init_2 */
@@ -480,8 +490,8 @@ void led_blink(void *param)
 	(void) param;
 	while (1)
 	{
-		HAL_GPIO_TogglePin(LD5_GPIO_Port, LD5_Pin);
-		vTaskDelay(pdMS_TO_TICKS(150));
+		HAL_GPIO_TogglePin(LD4_GPIO_Port, LD4_Pin);
+		ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
 	}
 }
 /* USER CODE END 4 */
