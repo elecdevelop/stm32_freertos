@@ -121,6 +121,7 @@ int main(void)
   MX_I2S3_Init();
   MX_SPI1_Init();
   /* USER CODE BEGIN 2 */
+  xTaskCreate(led_blink, "LED_BLK", 32, NULL, 2, NULL);
 
   /* USER CODE END 2 */
 
@@ -147,7 +148,6 @@ int main(void)
   /* creation of defaultTask */
   defaultTaskHandle = osThreadNew(StartDefaultTask, NULL, &defaultTask_attributes);
 
-  xTaskCreate(led_blink, "LED_BLK", 32, NULL, 2, NULL);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -184,15 +184,6 @@ int main(void)
   /* USER CODE END 3 */
 }
 
-void led_blink(void *param)
-{
-	(void) param;
-	while (1)
-	{
-		HAL_GPIO_TogglePin(LD5_GPIO_Port, LD5_Pin);
-		vTaskDelay(pdMS_TO_TICKS(150));
-	}
-}
 
 
 /**
@@ -484,7 +475,15 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-
+void led_blink(void *param)
+{
+	(void) param;
+	while (1)
+	{
+		HAL_GPIO_TogglePin(LD5_GPIO_Port, LD5_Pin);
+		vTaskDelay(pdMS_TO_TICKS(150));
+	}
+}
 /* USER CODE END 4 */
 
 /* USER CODE BEGIN Header_StartDefaultTask */
